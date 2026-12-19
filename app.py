@@ -3,9 +3,8 @@ from openai import OpenAI
 
 st.title("Ma Méta-IA Gratuite")
 
-# Récupération sécurisée de la clé API depuis les secrets Streamlit
 client = OpenAI(
-    base_url="https://openrouter.ai",
+    base_url="https://openrouter.ai/api/v1",
     api_key=st.secrets["OPENROUTER_API_KEY"],
 )
 
@@ -23,20 +22,20 @@ question = st.text_input("Posez votre question :")
 
 if st.button("Générer") and question:
     with st.spinner("Consultation des modèles en cours..."):
-        # Modèles gratuits actuels sur OpenRouter (identifiants :free)
+        # Modèles gratuits actifs + routeur automatique de secours
         rep_1 = ask_model("google/gemma-4-31b-it:free", question)
-        rep_2 = ask_model("nvidia/nemotron-3.5-lightning:free", question)
+        rep_2 = ask_model("nvidia/nemotron-3-ultra-550b-a55b:free", question)
 
-        # Synthèse par un 3e modèle
+        # Synthèse via le routeur gratuit OpenRouter (toujours disponible)
         prompt_fusion = (
             f"Synthétise et améliore ces deux réponses à la question '{question}' :\n\n"
             f"Réponse A : {rep_1}\n\nRéponse B : {rep_2}"
         )
-        resultat = ask_model("z-ai/glm-5.3:free", prompt_fusion)
+        resultat = ask_model("openrouter/free", prompt_fusion)
 
     st.subheader("Réponse fusionnée")
     st.write(resultat)
 
     with st.expander("Voir les réponses individuelles"):
         st.markdown(f"**Gemma 4 :** {rep_1}")
-        st.markdown(f"**Nemotron 3.5 :** {rep_2}")
+        st.markdown(f"**Nemotron 3 Ultra :** {rep_2}")
